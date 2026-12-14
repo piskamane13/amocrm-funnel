@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Воронка amoCRM — ноябрь 2026</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --border: #2d3a4f;
+      --text: #e8eef7;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --stage1: #3b82f6;
+      --stage2: #8b5cf6;
+      --stage3: #ec4899;
+      --stage4: #f59e0b;
+      --stage5: #14b8a6;
+      --stage6: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+
+    header { margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+    header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+
+    .badge {
+      display: inline-block; background: #1e3a5f; color: #93c5fd;
+      font-size: 0.75rem; padding: 2px 8px; border-radius: 999px;
+      margin-left: 8px; vertical-align: middle;
+    }
+
+    section {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px; margin-bottom: 24px;
+    }
+    section h2 { font-size: 1.15rem; margin-bottom: 16px; }
+
+    code { background: #0f172a; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+
+    .hint { margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+
+    /* Источник данных */
+    .source-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .source-row input[type="file"] { width: auto; max-width: 100%; }
+    #source-status { font-size: 0.9rem; color: var(--muted); }
+    #source-status.err { color: #fca5a5; }
+
+    .notes {
+      background: #1c1917; border: 1px solid #44403c; border-radius: 8px;
+      padding: 12px 16px; margin-bottom: 24px; font-size: 0.9rem;
+    }
+    .notes strong { color: var(--warning); }
+    .notes ul { margin-top: 6px; padding-left: 18px; }
+    .notes li { margin-bottom: 3px; }
+
+    .warn-box {
+      margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem;
+      background: #2a2108; border: 1px solid #5c4a10; color: #fcd34d; display: none;
+    }
+    .warn-box.show { display: block; }
+
+    .funnel { display: flex; flex-direction: column; gap: 8px; }
+    .funnel-row { display: grid; grid-template-columns: 180px 1fr 70px; align-items: center; gap: 12px; }
+    .funnel-label { font-size: 0.9rem; color: var(--muted); }
+    .funnel-bar-wrap { height: 28px; background: #0f172a; border-radius: 6px; overflow: hidden; }
+    .funnel-bar {
+      height: 100%; border-radius: 6px; transition: width 0.6s ease;
+      display: flex; align-items: center; padding-left: 10px;
+      font-size: 0.8rem; font-weight: 600; color: #0b1220;
+    }
+    .funnel-count { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr:last-child td { border-bottom: none; }
+    td.clients { color: var(--muted); font-size: 0.8rem; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+    .stat-card { background: #0f172a; border-radius: 8px; padding: 14px; text-align: center; }
+    .stat-card .value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-card .label { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .funnel-row { grid-template-columns: 1fr; gap: 4px; }
+      .funnel-count { text-align: left; }
+    }
+
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; color: var(--text);
+      font-size: 0.95rem; font-family: inherit; transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input.invalid, select.invalid, textarea.invalid { border-color: var(--danger); }
+
+    .error-msg { color: var(--danger); font-size: 0.8rem; margin-top: 4px; min-height: 1.1em; }
+    .full-width { grid-column: 1 / -1; }
+
+    .check { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); margin: 0; }
+    .check input { width: auto; }
+
+    .form-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+
+    .btn {
+      background: var(--accent); color: white; border: none; border-radius: 8px;
+      padding: 12px 24px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .form-status { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 0.9rem; display: none; }
+    .form-status.success { display: block; background: #14532d; border: 1px solid #166534; color: #86efac; }
+    .form-status.error   { display: block; background: #450a0a; border: 1px solid #7f1d1d; color: #fca5a5; }
+    .form-status.info    { display: block; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; }
+
+    .crm-note { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--muted); }
+    .crm-note h3 { color: var(--text); font-size: 0.95rem; margin-bottom: 8px; }
+    .crm-note ul { padding-left: 18px; margin-top: 6px; }
+    .crm-note li { margin-bottom: 4px; }
+
+    .ai-note {
+      background: #1e1b4b; border: 1px solid #3730a3; border-radius: 8px;
+      padding: 14px 16px; font-size: 0.88rem; color: #c7d2fe;
+    }
+    .ai-note ul { margin-top: 4px; padding-left: 18px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Воронка amoCRM <span class="badge">ноябрь 2026</span></h1>
+      <p>Учебная задача: события считаются по времени <code>event_at</code> (а не <code>imported_at</code>), без дублей, по уникальным клиентам</p>
+    </header>
+
+    <!-- Источник данных -->
+    <section>
+      <h2>Данные</h2>
+      <div class="source-row">
+        <input type="file" id="csv-file" accept=".csv,text/csv" aria-label="Загрузить CSV" />
+        <span id="source-status">Загрузка…</span>
+      </div>
+      <p class="hint">
+        Страница сама пробует прочитать <code>crm-events.csv</code> из своей папки (при запуске через веб-сервер).
+        Если файла нет или страница открыта прямо с диска — используется встроенная копия выгрузки.
+        Любой другой CSV с теми же колонками можно загрузить кнопкой выше.
+      </p>
+    </section>
+
+    <!-- Notes -->
+    <div class="notes" id="notes">
+      <strong>Важно:</strong>
+      <ul>
+        <li>Записи за пределами ноября 2026 (по <code>event_at</code>), в воронку не входят: <span id="out-of-period">—</span></li>
+        <li>Неизвестный источник (пустой <code>source</code>): <span id="unknown-source">—</span></li>
+        <li>Дубликаты (одинаковый <code>event_id</code>, разный <code>imported_at</code>) удалены, оставлена запись с самым ранним импортом: <span id="duplicates">—</span></li>
+        <li>Некорректные строки (пустой <code>event_id</code>, неверная дата или неизвестный тип события) пропущены: <span id="bad-rows">—</span></li>
+      </ul>
+    </div>
+
+    <!-- Stats -->
+    <section>
+      <h2>Ключевые метрики</h2>
+      <div class="stats-grid" id="stats"></div>
+    </section>
+
+    <!-- Funnel -->
+    <section>
+      <h2>Воронка по этапам</h2>
+      <div class="funnel" id="funnel"></div>
+      <p class="hint">
+        Считаются уникальные клиенты, у которых в ноябре 2026 (по времени события) было событие этого этапа.
+        «Сделка / Отказ» — один этап: <code>deal_closed</code> и <code>refusal</code>.
+      </p>
+      <div class="warn-box" id="funnel-warn"></div>
+    </section>
+
+    <!-- Transitions -->
+    <section>
+      <h2>Таблица переходов (уникальные клиенты)</h2>
+      <div style="overflow-x:auto">
+        <table id="transitions">
+          <thead>
+            <tr>
+              <th>Из этапа</th>
+              <th>В этап</th>
+              <th>Клиентов</th>
+              <th>Доля от достигших «Из»</th>
+              <th>Кто</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">
+        Переход — это два соседних по времени разных этапа в истории клиента (в пределах ноября), включая пропуск этапов:
+        например, «Заявка → Встреча состоялась», если контакт и назначение встречи в выгрузке не зафиксированы.
+        Если клиент сделал за месяц несколько шагов, учитывается каждый его переход, но один и тот же переход у клиента — один раз.
+      </p>
+    </section>
+
+    <!-- Application form -->
+    <section>
+      <h2>Форма заявки</h2>
+      <form id="lead-form" novalidate>
+        <div class="form-grid">
+          <div>
+            <label for="name">Имя *</label>
+            <input type="text" id="name" name="name" autocomplete="name" maxlength="100" required />
+            <div class="error-msg" id="err-name"></div>
+          </div>
+          <div>
+            <label for="phone">Телефон *</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+7 900 123-45-67" required />
+            <div class="error-msg" id="err-phone"></div>
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" />
+            <div class="error-msg" id="err-email"></div>
+          </div>
+          <div>
+            <label for="budget">Бюджет, млн ₽</label>
+            <input type="number" id="budget" name="budget" min="1" max="500" step="0.5" />
+            <div class="error-msg" id="err-budget"></div>
+          </div>
+          <div>
+            <label for="goal">Цель покупки</label>
+            <select id="goal" name="goal">
+              <option value="">— выберите —</option>
+              <option value="own_home">Собственное жильё</option>
+              <option value="investment">Инвестиции</option>
+            </select>
+            <div class="error-msg" id="err-goal"></div>
+          </div>
+          <div>
+            <label for="rooms">Комнатность</label>
+            <select id="rooms" name="rooms">
+              <option value="">— выберите —</option>
+              <option value="studio">Студия</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4+">4+</option>
+            </select>
+            <div class="error-msg" id="err-rooms"></div>
+          </div>
+          <div class="full-width">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" name="comment" rows="3" maxlength="500"></textarea>
+            <div class="error-msg" id="err-comment"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn" id="submit-btn">Отправить заявку</button>
+          <label class="check" for="simulate-fail">
+            <input type="checkbox" id="simulate-fail" />
+            Демо: имитировать сбой CRM / сети
+          </label>
+        </div>
+        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="crm-note">
+        <h3>Как заявка передаётся в CRM (описание)</h3>
+        <p>В реальной интеграции форма отправляет данные на собственный бэкенд (токен amoCRM нельзя хранить в браузере), который:</p>
+        <ul>
+          <li><strong>Валидирует</strong> поля на сервере (дополнительно к клиентской проверке), нормализует телефон.</li>
+          <li><strong>Использует идемпотентный ключ</strong> (hash нормализованного телефона + окно 5 минут). Повторная отправка с тем же ключом не создаёт дубль, а возвращает уже созданную сделку.</li>
+          <li>Вызывает <strong>API amoCRM</strong> (или webhook) для создания лида/сделки:
+            <code>POST /api/v4/leads/complex</code> с полями name, контактом (телефон, email) и custom fields (бюджет, цель, комнатность, комментарий). Дополнительно проверяется существующий контакт по телефону.</li>
+          <li>При успехе возвращает клиенту <strong>подтверждение</strong> (ID сделки), и форма показывает success-сообщение.</li>
+          <li>При ошибке сети / ответе 5xx / 429 — <strong>повтор с экспоненциальной задержкой</strong> (до 3 попыток). При ошибке 4xx (невалидные данные) повторов нет, пользователю показываются ошибки полей. Если все попытки исчерпаны, пользователь видит «Не удалось отправить, попробуйте позже», введённые данные не стираются, ошибка логируется для поддержки.</li>
+          <li><strong>Защита от повторной отправки на фронте:</strong> кнопка блокируется на время запроса, а после успеха повторная отправка тех же данных возвращает уже созданный ID (идемпотентность).</li>
+        </ul>
+        <p style="margin-top:8px">В этой учебной версии реальная отправка в CRM не выполняется — работает имитация API (<code>mockCrmApi</code>) с возможностью включить сбой флажком выше.</p>
+      </div>
+    </section>
+
+    <!-- AI note -->
+    <section>
+      <h2>Использование ИИ и проверка</h2>
+      <div class="ai-note">
+        <p><strong>Как использовал ИИ:</strong> ИИ-ассистент помог разобрать условие и CSV, предложил структуру страницы, логику дедупликации и фильтрации по <code>event_at</code>, расчёт переходов по истории клиента, форму с валидацией и описание передачи в CRM. Первая версия кода была сгенерирована ИИ, затем я её проверил и доработал: добавил чтение CSV, пересчитал таблицу переходов, добавил обработку ошибок отправки.</p>
+        <p style="margin-top:8px"><strong>Как проверил результат:</strong></p>
+        <ul>
+          <li>Вручную сверил по CSV: после удаления дублей E05 и E16 осталось 17 событий; E01 (31 октября) и E17 (1 декабря) вне ноября; у CL03 пустой <code>source</code>.</li>
+          <li>Вручную посчитал воронку по уникальным клиентам (5 / 1 / 2 / 4 / 1 / 2) и переходы по истории каждого клиента, затем сравнил с тем, что показывает страница.</li>
+          <li>Проверил, что события считаются по <code>event_at</code>, а не по <code>imported_at</code> (E01 импортирован 1 ноября, но в воронку не попал).</li>
+          <li>Прогнал форму: пустые поля, неверный телефон/email/бюджет, двойной клик, имитация сбоя CRM, повторная отправка того же номера.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      Учебная страница · данные из crm-events.csv · без реальных клиентов и отправки в CRM
+    </footer>
+  </div>
+
+  <script>
+    // ========== Встроенная копия выгрузки (fallback, если crm-events.csv недоступен) ==========
+    const EMBEDDED_CSV = `event_id,client_id,deal_id,broker_id,agency_id,event_type,event_at,imported_at,source,budget_mln,purchase_goal,rooms
+E01,CL01,D01,B01,A01,application,2026-10-31T12:00:00+03:00,2026-11-01T10:00:00+03:00,broker,35,own_home,2
+E02,CL01,D01,B01,A01,meeting_held,2026-11-02T12:00:00+03:00,2026-11-02T12:05:00+03:00,broker,35,own_home,2
+E03,CL02,D02,B02,A02,application,2026-11-03T10:00:00+03:00,2026-11-03T10:01:00+03:00,paid_social,28,investment,studio
+E04,CL02,D02,B02,A02,contact_established,2026-11-03T11:00:00+03:00,2026-11-03T11:01:00+03:00,paid_social,28,investment,studio
+E05,CL02,D02,B02,A02,meeting_held,2026-11-05T12:00:00+03:00,2026-11-05T12:05:00+03:00,paid_social,28,investment,studio
+E06,CL02,D02,B02,A02,booking,2026-11-07T12:00:00+03:00,2026-11-07T12:05:00+03:00,paid_social,28,investment,studio
+E07,CL02,D02,B02,A02,deal_closed,2026-11-10T12:00:00+03:00,2026-11-10T12:05:00+03:00,paid_social,28,investment,studio
+E05,CL02,D02,B02,A02,meeting_held,2026-11-05T12:00:00+03:00,2026-11-30T12:05:00+03:00,paid_social,28,investment,studio
+E08,CL03,D03,B03,A03,application,2026-11-08T10:00:00+03:00,2026-11-08T10:01:00+03:00,,40,own_home,3
+E09,CL03,D03,B03,A03,meeting_scheduled,2026-11-09T12:00:00+03:00,2026-11-09T12:05:00+03:00,,40,own_home,3
+E10,CL04,D04,B01,A01,application,2026-11-10T10:00:00+03:00,2026-11-10T10:01:00+03:00,broker,38,own_home,2
+E11,CL04,D04,B01,A01,meeting_held,2026-11-12T12:00:00+03:00,2026-11-12T12:05:00+03:00,broker,38,own_home,2
+E12,CL04,D04,B01,A01,refusal,2026-11-13T12:00:00+03:00,2026-11-13T12:05:00+03:00,broker,38,own_home,2
+E13,CL05,D05,B02,A02,application,2026-11-14T10:00:00+03:00,2026-11-14T10:01:00+03:00,organic_social,27,investment,studio
+E14,CL05,D05,B02,A02,meeting_scheduled,2026-11-16T12:00:00+03:00,2026-11-16T12:05:00+03:00,organic_social,27,investment,studio
+E15,CL06,D06,B03,A03,application,2026-11-17T10:00:00+03:00,2026-11-17T10:01:00+03:00,paid_social,36,own_home,2
+E16,CL06,D06,B03,A03,meeting_held,2026-11-18T12:00:00+03:00,2026-11-18T12:05:00+03:00,paid_social,36,own_home,2
+E16,CL06,D06,B03,A03,meeting_held,2026-11-18T12:00:00+03:00,2026-11-30T12:05:00+03:00,paid_social,36,own_home,2
+E17,CL06,D06,B03,A03,booking,2026-12-01T12:00:00+03:00,2026-12-01T12:05:00+03:00,paid_social,36,own_home,2`;
+
+    // ========== Период и этапы ==========
+    const PERIOD_START = new Date("2026-11-01T00:00:00+03:00"); // включительно
+    const PERIOD_END   = new Date("2026-12-01T00:00:00+03:00"); // не включая
+    const CSV_URL = "crm-events.csv";
+
+    const STAGES = [
+      { key: "application",         label: "Заявка",             color: "var(--stage1)" },
+      { key: "contact_established", label: "Контакт установлен", color: "var(--stage2)" },
+      { key: "meeting_scheduled",   label: "Встреча назначена",  color: "var(--stage3)" },
+      { key: "meeting_held",        label: "Встреча состоялась", color: "var(--stage4)" },
+      { key: "booking",             label: "Бронь",              color: "var(--stage5)" },
+      { key: "deal_or_refusal",     label: "Сделка / Отказ",     color: "var(--stage6)" },
+    ];
+    const STAGE_INDEX = Object.fromEntries(STAGES.map((s, i) => [s.key, i]));
+    const REQUIRED_COLUMNS = ["event_id", "client_id", "event_type", "event_at", "imported_at", "source"];
+
+    function normalizeType(t) {
+      return (t === "deal_closed" || t === "refusal") ? "deal_or_refusal" : t;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // ========== CSV-парсер (кавычки, \r\n, BOM) ==========
+    function parseCSV(text) {
+      text = text.replace(/^﻿/, "");
+      const rows = [];
+      let row = [], field = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; }
+            else inQuotes = false;
+          } else field += ch;
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          row.push(field); field = "";
+        } else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && text[i + 1] === "\n") i++;
+          row.push(field); field = "";
+          if (row.some(v => v !== "")) rows.push(row);
+          row = [];
+        } else field += ch;
+      }
+      row.push(field);
+      if (row.some(v => v !== "")) rows.push(row);
+
+      if (!rows.length) throw new Error("CSV пустой");
+      const headers = rows[0].map(h => h.trim());
+      const missing = REQUIRED_COLUMNS.filter(c => !headers.includes(c));
+      if (missing.length) throw new Error("В CSV нет обязательных колонок: " + missing.join(", "));
+
+      return rows.slice(1).map(cols => {
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = (cols[i] ?? "").trim());
+        return obj;
+      });
+    }
+
+    // ========== Обработка событий ==========
+    function processEvents(raw) {
+      const badRows = [];
+      const valid = [];
+
+      raw.forEach((e, i) => {
+        const at = new Date(e.event_at);
+        const imp = new Date(e.imported_at);
+        const stage = normalizeType(e.event_type);
+        if (!e.event_id || !e.client_id || isNaN(at) || isNaN(imp) || !(stage in STAGE_INDEX)) {
+          badRows.push(e.event_id || `строка ${i + 2}`);
+          return;
+        }
+        valid.push({ ...e, _at: at, _imp: imp, _stage: stage });
+      });
+
+      // 1) Дедупликация по event_id: остаётся запись с самым ранним imported_at
+      const byId = new Map();
+      const duplicates = [];
+      for (const e of valid) {
+        const prev = byId.get(e.event_id);
+        if (!prev) { byId.set(e.event_id, e); continue; }
+        if (e._imp < prev._imp) { byId.set(e.event_id, e); }
+        duplicates.push(e.event_id);
+      }
+      const unique = Array.from(byId.values());
+
+      // 2) Фильтр по event_at (а не по imported_at)
+      const inPeriod = [];
+      const outOfPeriod = [];
+      for (const e of unique) {
+        (e._at >= PERIOD_START && e._at < PERIOD_END ? inPeriod : outOfPeriod).push(e);
+      }
+      const unknownSource = unique.filter(e => !e.source);
+
+      // 3) Уникальные клиенты по этапам (только события в периоде)
+      const clientsByStage = {};
+      STAGES.forEach(s => clientsByStage[s.key] = new Set());
+      const dealClients = new Set(), refusalClients = new Set();
+      for (const e of inPeriod) {
+        clientsByStage[e._stage].add(e.client_id);
+        if (e.event_type === "deal_closed") dealClients.add(e.client_id);
+        if (e.event_type === "refusal") refusalClients.add(e.client_id);
+      }
+
+      // 4) Переходы: история клиента по времени, соседние разные этапы
+      const eventsByClient = new Map();
+      for (const e of inPeriod) {
+        if (!eventsByClient.has(e.client_id)) eventsByClient.set(e.client_id, []);
+        eventsByClient.get(e.client_id).push(e);
+      }
+      const transitions = new Map(); // "from>to" -> Set(client_id)
+      for (const [cid, list] of eventsByClient) {
+        list.sort((a, b) => (a._at - b._at) || (STAGE_INDEX[a._stage] - STAGE_INDEX[b._stage]));
+        let prevStage = null;
+        for (const e of list) {
+          if (prevStage !== null && e._stage !== prevStage) {
+            const key = STAGE_INDEX[prevStage] + ">" + STAGE_INDEX[e._stage];
+            if (!transitions.has(key)) transitions.set(key, new Set());
+            transitions.get(key).add(cid);
+          }
+          prevStage = e._stage;
+        }
+      }
+
+      return {
+        total: raw.length,
+        inPeriod, outOfPeriod, unknownSource, duplicates, badRows,
+        clientsByStage, dealClients, refusalClients, transitions,
+        totalUniqueClients: new Set(inPeriod.map(e => e.client_id)).size,
+        meetingsHeld: clientsByStage["meeting_held"].size,
+      };
+    }
+
+    // ========== Отрисовка ==========
+    const listOrNone = (arr, fmt) => arr.length ? arr.map(fmt).join("; ") : "нет";
+
+    function render(data) {
+      document.getElementById("out-of-period").textContent =
+        listOrNone(data.outOfPeriod, e => `${e.event_id} (${e.event_at.slice(0, 10)}, ${e.client_id})`);
+      document.getElementById("unknown-source").textContent =
+        listOrNone(data.unknownSource, e => `${e.event_id} (${e.client_id})`);
+      document.getElementById("duplicates").textContent =
+        listOrNone([...new Set(data.duplicates)], id => id);
+      document.getElementById("bad-rows").textContent =
+        listOrNone(data.badRows, id => id);
+
+      // Метрики
+      document.getElementById("stats").innerHTML = [
+        [data.totalUniqueClients, "Уник. клиентов"],
+        [data.meetingsHeld, "Встреч состоялось"],
+        [data.dealClients.size, "Сделок"],
+        [data.refusalClients.size, "Отказов"],
+        [data.inPeriod.length, "Событий (нояб.)"],
+        [data.outOfPeriod.length, "Вне периода"],
+      ].map(([v, l]) => `<div class="stat-card"><div class="value">${v}</div><div class="label">${l}</div></div>`).join("");
+
+      // Воронка
+      const counts = STAGES.map(s => data.clientsByStage[s.key].size);
+      const maxCount = Math.max(...counts, 1);
+      document.getElementById("funnel").innerHTML = STAGES.map((s, i) => {
+        const pct = Math.round((counts[i] / maxCount) * 100);
+        return `
+          <div class="funnel-row">
+            <div class="funnel-label">${esc(s.label)}</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar" style="width:${pct}%;background:${s.color}">${counts[i] > 0 ? counts[i] : ""}</div>
+            </div>
+            <div class="funnel-count">${counts[i]}</div>
+          </div>`;
+      }).join("");
+
+      const warn = document.getElementById("funnel-warn");
+      const nonMonotonic = counts.some((c, i) => i > 0 && c > counts[i - 1]);
+      if (nonMonotonic) {
+        warn.textContent = "Воронка не монотонно убывает: в выгрузке есть клиенты, у которых не зафиксированы промежуточные этапы " +
+          "(например, сразу «Встреча состоялась» после «Заявки»), либо заявка была подана до ноября. Это особенность данных, а не ошибка расчёта.";
+        warn.classList.add("show");
+      } else {
+        warn.classList.remove("show");
+      }
+
+      // Переходы
+      const tbody = document.querySelector("#transitions tbody");
+      const keys = [...data.transitions.keys()].sort((a, b) => {
+        const [af, at] = a.split(">").map(Number), [bf, bt] = b.split(">").map(Number);
+        return af - bf || at - bt;
+      });
+      if (!keys.length) {
+        tbody.innerHTML = `<tr><td colspan="5">Нет переходов в выбранном периоде</td></tr>`;
+      } else {
+        tbody.innerHTML = keys.map(k => {
+          const [f, t] = k.split(">").map(Number);
+          const set = data.transitions.get(k);
+          const base = counts[f];
+          const conv = base > 0 ? Math.round(set.size / base * 100) + "% (" + set.size + " из " + base + ")" : "—";
+          return `<tr>
+            <td>${esc(STAGES[f].label)}</td>
+            <td>${esc(STAGES[t].label)}</td>
+            <td>${set.size}</td>
+            <td>${conv}</td>
+            <td class="clients">${esc([...set].sort().join(", "))}</td>
+          </tr>`;
+        }).join("");
+      }
+    }
+
+    // ========== Загрузка данных ==========
+    const sourceStatus = document.getElementById("source-status");
+
+    function setSource(text, isError) {
+      sourceStatus.textContent = text;
+      sourceStatus.classList.toggle("err", !!isError);
+    }
+
+    function showData(csvText, label) {
+      try {
+        const data = processEvents(parseCSV(csvText));
+        render(data);
+        setSource(`Источник: ${label}. Строк в файле: ${data.total}.`, false);
+      } catch (err) {
+        setSource("Ошибка чтения CSV: " + err.message, true);
+      }
+    }
+
+    async function init() {
+      try {
+        const res = await fetch(CSV_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        showData(await res.text(), "файл " + CSV_URL);
+      } catch (_) {
+        showData(EMBEDDED_CSV, "встроенная копия crm-events.csv");
+      }
+    }
+
+    document.getElementById("csv-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        showData(await file.text(), "загруженный файл " + file.name);
+      } catch (err) {
+        setSource("Не удалось прочитать файл: " + err.message, true);
+      }
+    });
+
+    // ========== Форма: валидация ==========
+    const form = document.getElementById("lead-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const statusEl = document.getElementById("form-status");
+    const FIELD_IDS = ["name", "phone", "email", "budget", "goal", "rooms", "comment"];
+
+    function clearErrors() {
+      FIELD_IDS.forEach(id => {
+        document.getElementById(id).classList.remove("invalid");
+        document.getElementById("err-" + id).textContent = "";
+      });
+    }
+    function setError(id, msg) {
+      document.getElementById(id).classList.add("invalid");
+      document.getElementById("err-" + id).textContent = msg;
+    }
+    function setStatus(type, text) {
+      statusEl.className = "form-status" + (type ? " " + type : "");
+      statusEl.textContent = text;
+    }
+
+    // Приводит телефон к виду +7XXXXXXXXXX или возвращает null
+    function normalizePhone(raw) {
+      if (/[^\d\s\-()+]/.test(raw)) return null;
+      const digits = raw.replace(/\D/g, "");
+      if (digits.length === 10) return "+7" + digits;
+      if (digits.length === 11 && (digits[0] === "7" || digits[0] === "8")) return "+7" + digits.slice(1);
+      return null;
+    }
+
+    function validate() {
+      clearErrors();
+      let ok = true;
+      const v = id => document.getElementById(id).value.trim();
+
+      const name = v("name");
+      if (name.length < 2) { setError("name", "Укажите имя (минимум 2 символа)"); ok = false; }
+      else if (!/[A-Za-zА-Яа-яЁё]/.test(name)) { setError("name", "Имя должно содержать буквы"); ok = false; }
+
+      const phoneRaw = v("phone");
+      if (!phoneRaw) { setError("phone", "Укажите телефон"); ok = false; }
+      else if (!normalizePhone(phoneRaw)) { setError("phone", "Введите российский номер, например +7 900 123-45-67"); ok = false; }
+
+      const email = v("email");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setError("email", "Некорректный email"); ok = false; }
+
+      const budgetRaw = v("budget");
+      if (budgetRaw !== "") {
+        const b = Number(budgetRaw);
+        if (!Number.isFinite(b) || b < 1 || b > 500) { setError("budget", "Бюджет от 1 до 500 млн ₽"); ok = false; }
+      }
+
+      const goal = v("goal");
+      if (goal && !["own_home", "investment"].includes(goal)) { setError("goal", "Выберите значение из списка"); ok = false; }
+
+      const rooms = v("rooms");
+      if (rooms && !["studio", "1", "2", "3", "4+"].includes(rooms)) { setError("rooms", "Выберите значение из списка"); ok = false; }
+
+      if (v("comment").length > 500) { setError("comment", "Не более 500 символов"); ok = false; }
+
+      return ok;
+    }
+
+    // ========== Форма: отправка (имитация CRM) ==========
+    const sentLeads = new Map(); // idempotency key -> lead id
+    let isSubmitting = false;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function idempotencyKey(phone) {
+      const window5min = Math.floor(Date.now() / (5 * 60 * 1000));
+      const s = phone + ":" + window5min;
+      let h = 5381;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+      return "lead-" + h.toString(16);
+    }
+
+    // Имитация бэкенда: в реальности fetch('/api/leads', { method: 'POST', headers: { 'Idempotency-Key': key }, body })
+    async function mockCrmApi(payload, key) {
+      await sleep(700);
+      if (document.getElementById("simulate-fail").checked) {
+        const err = new Error("CRM недоступна");
+        err.retryable = true;
+        throw err;
+      }
+      if (!sentLeads.has(key)) sentLeads.set(key, "LEAD-" + Date.now().toString(36).toUpperCase());
+      return { id: sentLeads.get(key), duplicate: false };
+    }
+
+    async function sendWithRetry(payload, key, maxAttempts = 3) {
+      let lastErr;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          if (attempt > 1) setStatus("info", `Повторная попытка ${attempt} из ${maxAttempts}…`);
+          return await mockCrmApi(payload, key);
+        } catch (err) {
+          lastErr = err;
+          if (!err.retryable || attempt === maxAttempts) break;
+          await sleep(400 * Math.pow(2, attempt - 1)); // 400 мс, 800 мс
+        }
+      }
+      throw lastErr;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+      if (!validate()) { setStatus("", ""); return; }
+
+      const phone = normalizePhone(document.getElementById("phone").value.trim());
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        phone,
+        email: document.getElementById("email").value.trim() || null,
+        budget_mln: document.getElementById("budget").value === "" ? null : Number(document.getElementById("budget").value),
+        purchase_goal: document.getElementById("goal").value || null,
+        rooms: document.getElementById("rooms").value || null,
+        comment: document.getElementById("comment").value.trim() || null,
+      };
+      const key = idempotencyKey(phone);
+
+      // Повторная отправка того же номера в окне 5 минут: не создаём дубль
+      if (sentLeads.has(key)) {
+        setStatus("info", "Заявка с этим номером уже принята (ID: " + sentLeads.get(key) + "). Дубль не создан.");
+        return;
+      }
+
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Отправка…";
+      setStatus("info", "Отправляем заявку…");
+
+      try {
+        const res = await sendWithRetry(payload, key);
+        setStatus("success", "Заявка принята. В CRM создан лид (имитация). ID: " + res.id);
+        form.reset();
+      } catch (err) {
+        console.error("Ошибка отправки заявки:", err);
+        setStatus("error", "Не удалось отправить заявку. Данные сохранены в форме — проверьте соединение и попробуйте ещё раз чуть позже.");
+      } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Отправить заявку";
+      }
+    });
+
+    form.addEventListener("input", () => { if (statusEl.classList.contains("error")) setStatus("", ""); });
+
+    // ========== Старт ==========
+    init();
+  </script>
+</body>
+</html>
